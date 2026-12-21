@@ -80,8 +80,11 @@ describe('peer manifest pins the verified DSH cores', () => {
    * renamed the per-image cap to `maxImageBytes` and made its divisor
    * `requestImageBudgetCount` required. Without it in this list the host
    * refuses to load the plugin at all and every WorkBuddy model reports
-   * NO_ADAPTER. Bundles the official atomic-write helper. Local checks do
-   * not replace Desktop acceptance testing.
+   * NO_ADAPTER. 0.3.0-rc.4 is the core line the Desktop app ships since
+   * 2026-12-21: cordis moves to 4.2.1 and pi-ai to 1.9.0, so the plugin's
+   * pinned pi-ai dependency has to follow the core line or the guard reports
+   * a mismatched copy on every start. Bundles the official atomic-write
+   * helper. Local checks do not replace Desktop acceptance testing.
    *
    * #74's lesson on top of it: pi-ai must NOT be a dual-arm range. An
    * in-place upgrade from a 0.6.x-era pnpm profile keeps satisfying
@@ -108,7 +111,7 @@ describe('peer manifest pins the verified DSH cores', () => {
     ) as { peerDependencies: Record<string, string> }
     for (const name of DSH_SERVICE_PEERS) {
       expect(pkg.peerDependencies[name], `${name} missing from peerDependencies`)
-        .toBe('0.2.1-rc.2 || 0.2.1-rc.3 || 0.2.2-rc.2 || 0.2.2-rc.3 || 0.2.2-rc.5 || 0.2.3-alpha.2')
+        .toBe('0.2.1-rc.2 || 0.2.1-rc.3 || 0.2.2-rc.2 || 0.2.2-rc.3 || 0.2.2-rc.5 || 0.2.3-alpha.2 || 0.3.0-rc.4')
     }
   })
 
@@ -118,7 +121,7 @@ describe('peer manifest pins the verified DSH cores', () => {
     const pkg = JSON.parse(
       readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
     ) as { peerDependencies: Record<string, string>, devDependencies: Record<string, string> }
-    expect(pkg.devDependencies['@deepseek-ai/dsh-atomic-write']).toBe('0.2.3-alpha.2')
+    expect(pkg.devDependencies['@deepseek-ai/dsh-atomic-write']).toBe('0.3.0-rc.4')
     expect(pkg.peerDependencies['@deepseek-ai/dsh-atomic-write']).toBeUndefined()
   })
 
@@ -136,13 +139,13 @@ describe('peer manifest pins the verified DSH cores', () => {
     // pi-ai at the profile root wins bare-specifier resolution and the plugin
     // loads the wrong generation. A regular dependency installs beside the
     // plugin and resolves first, whatever the profile root holds.
-    expect(pkg.dependencies?.['@earendil-works/pi-ai']).toBe('1.3.0')
+    expect(pkg.dependencies?.['@earendil-works/pi-ai']).toBe('1.9.0')
     expect(
       pkg.peerDependencies['@earendil-works/pi-ai'],
       'pi-ai must not also be a peer: a peer declaration is what allowed the hoisted copy to win',
     ).toBeUndefined()
     // The dev entry keeps local builds and tests on the same generation, and
     // stays exact so no caret can widen the supported set by itself.
-    expect(pkg.devDependencies['@earendil-works/pi-ai']).toBe('1.3.0')
+    expect(pkg.devDependencies['@earendil-works/pi-ai']).toBe('1.9.0')
   })
 })

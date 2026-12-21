@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { SlotCore } from '@deepseek-ai/dsh-client-ui-slots'
+// DSH 0.3.0 turned this package's ROOT entry into the empty host `apply` of its
+// `immediately` Client row; the registry lives at the `/client` subpath, which
+// is a browser ModuleLoader bundle and cannot be imported in Node. The package
+// ships its own TypeScript source and exposes `./src/*`, so the tests drive the
+// real registry through that path instead of the built browser bundle.
+import { SlotCore } from '@deepseek-ai/dsh-client-ui-slots/src/client/index.ts'
 import { CARD_VARIANTS } from '../src/client/WorkBuddyPluginCard.tsx'
 
 /**

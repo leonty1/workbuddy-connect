@@ -5,6 +5,7 @@ import { FALLBACK_WORKBUDDY_AI_MODELS, FALLBACK_WORKBUDDY_MODELS } from '../src/
 import { WorkBuddyPluginCard, type WorkBuddyCardVariant } from '../src/client/WorkBuddyPluginCard.tsx'
 import { WorkBuddyProbeControl, type WorkBuddyProbeControlProps } from '../src/client/WorkBuddyProbeControl.tsx'
 import { en } from '../src/client/locales.ts'
+import { directoryStub, readyDirectory } from './helpers/directory-store.ts'
 
 /**
  * Regression tests for the browser-half defects confirmed in
@@ -512,15 +513,12 @@ describe('WorkBuddyPluginCard', () => {
 
 describe('WorkBuddyProbeControl', () => {
   let view: ReactTestRenderer | undefined
-  let state: ReturnType<WorkBuddyProbeControlProps['directory']['getSnapshot']>
-  const listeners = new Set<() => void>()
-  const directory = {
-    getSnapshot: () => state,
-    subscribe: (listener: () => void) => { listeners.add(listener); return () => listeners.delete(listener) },
-  } as WorkBuddyProbeControlProps['directory']
+  const stub = directoryStub(readyDirectory('workbuddy', 'glm-5.2'))
+  const directory = stub.store
+  const listeners = stub.subscribers
 
   beforeEach(() => {
-    state = { current: { provider: 'workbuddy', model: 'glm-5.2' }, status: 'ready', groups: [], failures: [], error: null, routable: true }
+    stub.set(readyDirectory('workbuddy', 'glm-5.2'))
   })
 
   afterEach(() => {

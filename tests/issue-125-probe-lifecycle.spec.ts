@@ -3,6 +3,7 @@ import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WorkBuddyProbeControl, type WorkBuddyProbeControlProps } from '../src/client/WorkBuddyProbeControl.tsx'
 import { en } from '../src/client/locales.ts'
+import { directoryStub, notReadyDirectory, readyDirectory } from './helpers/directory-store.ts'
 
 /**
  * Regression spec for #125 / #132: the Composer balance badge and the ↻
@@ -39,29 +40,19 @@ import { en } from '../src/client/locales.ts'
 
 /** One session's directory store: its own listener set and mutable snapshot. */
 function sessionStore() {
-  const listeners = new Set<() => void>()
   // `useSyncExternalStore` re-renders only when getSnapshot() returns a NEW
   // object reference — the host's real store replaces the state on every
   // syncInputs, so the stand-in must too (mutating in place would freeze the
-  // component at the first snapshot).
-  let state: {
-    current: { provider: string, model: string } | null | undefined
-    status: string
-    routable: boolean | null
-  } = { current: null, status: 'loading', routable: null }
+  // component at the first snapshot). `directoryStub.set` replaces rather than
+  // mutates, and each `arrive` builds a fresh snapshot object.
+  const stub = directoryStub(notReadyDirectory())
   return {
-    directory: {
-      getSnapshot: () => state,
-      subscribe: (listener: () => void) => { listeners.add(listener); return () => listeners.delete(listener) },
-    } as WorkBuddyProbeControlProps['directory'],
+    directory: stub.store,
     /** Land the session's projection, the way the host's syncInputs does. */
     arrive(current: { provider: string, model: string } | null | undefined): void {
-      state = {
-        current,
-        status: current === null || current === undefined ? 'loading' : 'ready',
-        routable: current == null ? null : true,
-      }
-      listeners.forEach(listener => listener())
+      stub.set(current == null
+        ? notReadyDirectory()
+        : readyDirectory(current.provider, current.model))
     },
   }
 }

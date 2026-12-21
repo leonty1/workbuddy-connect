@@ -3,6 +3,7 @@ import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WorkBuddyProbeControl, type WorkBuddyProbeControlProps } from '../src/client/WorkBuddyProbeControl.tsx'
 import { en, zh } from '../src/client/locales.ts'
+import { directoryStub, readyDirectory } from './helpers/directory-store.ts'
 
 /**
  * Composer-entry tests. The interaction these pin down:
@@ -18,9 +19,10 @@ describe('Composer model probe', () => {
   let view: ReactTestRenderer | undefined
   let provider: string
   let model: string
-  let state: ReturnType<WorkBuddyProbeControlProps['directory']['getSnapshot']>
   let statusBody: Record<string, unknown>
-  const listeners = new Set<() => void>()
+  const stub = directoryStub(readyDirectory('workbuddy', 'glm-5.2'))
+  const directory = stub.store
+  const listeners = stub.subscribers
   const request = vi.fn()
   /** Backing map for the stubbed localStorage. */
   let seenStore = new Map<string, string>()
@@ -28,18 +30,13 @@ describe('Composer model probe', () => {
   let focusHandlers: (() => void)[] = []
   /** Captured `setInterval` callbacks; the manual-refresh design registers none. */
   let intervalHandlers: (() => void)[] = []
-  const directory = {
-    getSnapshot: () => state,
-    subscribe: (listener: () => void) => { listeners.add(listener); return () => listeners.delete(listener) },
-  } as WorkBuddyProbeControlProps['directory']
   const t: WorkBuddyProbeControlProps['t'] = (key, params = {}) =>
     Object.entries(params).reduce((text, [name, value]) => text.replace(`{${name}}`, String(value)), en[key] as string)
 
   function select(nextProvider: string, nextModel: string) {
     provider = nextProvider
     model = nextModel
-    state = { current: { provider, model }, status: 'ready', groups: [], failures: [], error: null, routable: true }
-    listeners.forEach(listener => listener())
+    stub.set(readyDirectory(nextProvider, nextModel))
   }
 
   /** The status document, with the probe section's fields overridable. */

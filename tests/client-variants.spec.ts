@@ -10,6 +10,7 @@ import {
   type WorkBuddyPluginCardProps,
 } from '../src/client/WorkBuddyPluginCard.tsx'
 import { en, zh } from '../src/client/locales.ts'
+import { directoryStub, readyDirectory } from './helpers/directory-store.ts'
 
 /**
  * Two-product client behaviour. The card component and the composer control are
@@ -134,18 +135,14 @@ describe('plugin card per variant', () => {
 
 describe('composer control provider routing', () => {
   let view: ReactTestRenderer | undefined
-  let state: ReturnType<WorkBuddyProbeControlProps['directory']['getSnapshot']>
-  const listeners = new Set<() => void>()
+  const stub = directoryStub(readyDirectory('workbuddy', 'glm-5.2'))
+  const listeners = stub.subscribers
   const request = vi.fn()
   let statusBody: Record<string, unknown>
-  const directory = {
-    getSnapshot: () => state,
-    subscribe: (listener: () => void) => { listeners.add(listener); return () => listeners.delete(listener) },
-  } as WorkBuddyProbeControlProps['directory']
+  const directory = stub.store
 
   function select(provider: string, model: string): void {
-    state = { current: { provider, model }, status: 'ready', groups: [], failures: [], error: null, routable: true }
-    listeners.forEach(listener => listener())
+    stub.set(readyDirectory(provider, model))
   }
 
   beforeEach(() => {

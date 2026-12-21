@@ -3,7 +3,7 @@
  *
  * #92 is a *resolution* failure: a pnpm profile with a hoisted root and no peer
  * install leaves an older pi-ai where the plugin looks first, so the plugin
- * builds its provider from a copy the rc.2 host was not built against. Fixing
+ * builds its provider from a copy the host was not built against. Fixing
  * that means the plugin ships its own copy — and raises the question these tests
  * answer: **when two pi-ai copies coexist, can the host actually drive a
  * provider built from the other one?**
@@ -12,7 +12,7 @@
  * single install cannot produce the situation. The provider handed to the host
  * is built by the SECOND copy, through that copy's own `createProvider` and its
  * own lazy `openAICompletionsApi`; the host is the real `PiAiAdapter` from the
- * installed `dsh-llm-pi-ai@0.2.0-rc.2`. A request then runs the whole way to a
+ * installed `dsh-llm-pi-ai`. A request then runs the whole way to a
  * stubbed `fetch`, carrying a system message — the shape whose token estimation
  * is what the older generation mishandles.
  *
@@ -69,9 +69,20 @@ function materialiseSecondCopy(): { root: string; dir: string } {
   cpSync(source, dir, { recursive: true })
   const deps = join(dir, 'node_modules')
   mkdirSync(deps, { recursive: true })
-  for (const name of ['zod', 'typebox', 'partial-json', 'openai', 'ws']) {
+  // pi-ai's own runtime dependencies move between generations — 1.3.0 needed
+  // zod / typebox / ws, while the 1.9.0 line the 0.3.0 core ships needs
+  // @earendil-works/pi-telemetry and the provider SDKs — so the list is read
+  // from the copied manifest instead of hardcoded. A hardcoded list silently
+  // rots into "Cannot find package …" on the next pi-ai upgrade.
+  const manifest = JSON.parse(readFileSync(join(source, 'package.json'), 'utf8')) as {
+    dependencies?: Record<string, string>
+  }
+  for (const name of Object.keys(manifest.dependencies ?? {})) {
     const from = join(store, name)
     if (!existsSync(from)) continue
+    const to = join(deps, name)
+    // Scoped names (@earendil-works/…) need their scope directory first.
+    mkdirSync(dirname(to), { recursive: true })
     if (process.platform === 'win32') {
       // Windows `dir` symlinks need Developer Mode or elevation and otherwise
       // fail with EPERM, which would turn this test into a false failure on
@@ -79,17 +90,17 @@ function materialiseSecondCopy(): { root: string; dir: string } {
       // directory targets, which is all this fixture requires — the copy is
       // what the test is about, not the link flavour.
       try {
-        symlinkSync(from, join(deps, name), 'junction')
+        symlinkSync(from, to, 'junction')
         continue
       } catch {
         // Junctions need an absolute target; fall through to an outright copy
         // so the fixture still resolves on any Windows configuration.
       }
     } else {
-      symlinkSync(from, join(deps, name), 'dir')
+      symlinkSync(from, to, 'dir')
       continue
     }
-    cpSync(from, join(deps, name), { recursive: true })
+    cpSync(from, to, { recursive: true })
   }
   return { root, dir }
 }
@@ -112,12 +123,13 @@ function modelFor(provider: string) {
 
 describe('#92 cross-instance: host drives a provider built by another pi-ai copy', () => {
   // 30s is not arbitrary: materialiseSecondCopy() physically copies the pi-ai
-  // tree, which grew sharply at 1.3.0 (bundled provider SDKs). Warm-cache runs
-  // measure ~4.5s — already at vitest's 5s default — and cold-cache runs on
-  // NTFS (first run after boot, AV scanning) exceed it, which is exactly how
-  // the upgrade to 1.3.0 was caught failing. A symlink cannot replace the copy
-  // (realpath resolution would collapse the two copies into one module
-  // instance), so the slowness is inherent; keep the headroom.
+  // tree, which grew sharply at 1.3.0 (bundled provider SDKs) and again at
+  // 1.9.0. Warm-cache runs measured ~4.5s at 1.3.0 — already at vitest's 5s
+  // default — and cold-cache runs on NTFS (first run after boot, AV scanning)
+  // exceed it, which is exactly how the 1.3.0 upgrade was caught failing. A
+  // symlink cannot replace the copy (realpath resolution would collapse the two
+  // copies into one module instance), so the slowness is inherent; keep the
+  // headroom.
   it('runs a request end to end through a second-copy provider', { timeout: 30_000 }, async () => {
     const { root, dir } = materialiseSecondCopy()
     try {
@@ -149,9 +161,9 @@ describe('#92 cross-instance: host drives a provider built by another pi-ai copy
         api: secondLazy.openAICompletionsApi(),
       })
 
-      // The host: the real rc.2 adapter, given a profile whose provider came
+      // The host: the real adapter, given a profile whose provider came
       // from the other copy. Mirrors ResolvedPiAiProviderProfile in
-      // src/adapter.ts:356-368.
+      // src/adapter.ts.
       const profiles = new Map([[providerId, {
         provider: providerId,
         displayName: 'Cross Instance',

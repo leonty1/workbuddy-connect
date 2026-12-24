@@ -83,8 +83,11 @@ describe('peer manifest pins the verified DSH cores', () => {
    * NO_ADAPTER. 0.3.0-rc.4 is the core line the Desktop app ships since
    * 2026-12-21: cordis moves to 4.2.1 and pi-ai to 1.9.0, so the plugin's
    * pinned pi-ai dependency has to follow the core line or the guard reports
-   * a mismatched copy on every start. Bundles the official atomic-write
-   * helper. Local checks do not replace Desktop acceptance testing.
+   * a mismatched copy on every start. 0.3.0-rc.5 is an in-place update on the
+   * same core line — its bundled cordis / schemastery / pi-ai are unchanged
+   * from rc.4 — so it joins the same list without re-pinning any dependency.
+   * Bundles the official atomic-write helper. Local checks do not replace
+   * Desktop acceptance testing.
    *
    * #74's lesson on top of it: pi-ai must NOT be a dual-arm range. An
    * in-place upgrade from a 0.6.x-era pnpm profile keeps satisfying
@@ -111,7 +114,7 @@ describe('peer manifest pins the verified DSH cores', () => {
     ) as { peerDependencies: Record<string, string> }
     for (const name of DSH_SERVICE_PEERS) {
       expect(pkg.peerDependencies[name], `${name} missing from peerDependencies`)
-        .toBe('0.2.1-rc.2 || 0.2.1-rc.3 || 0.2.2-rc.2 || 0.2.2-rc.3 || 0.2.2-rc.5 || 0.2.3-alpha.2 || 0.3.0-rc.4')
+        .toBe('0.2.1-rc.2 || 0.2.1-rc.3 || 0.2.2-rc.2 || 0.2.2-rc.3 || 0.2.2-rc.5 || 0.2.3-alpha.2 || 0.3.0-rc.4 || 0.3.0-rc.5')
     }
   })
 
@@ -121,7 +124,7 @@ describe('peer manifest pins the verified DSH cores', () => {
     const pkg = JSON.parse(
       readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
     ) as { peerDependencies: Record<string, string>, devDependencies: Record<string, string> }
-    expect(pkg.devDependencies['@deepseek-ai/dsh-atomic-write']).toBe('0.3.0-rc.4')
+    expect(pkg.devDependencies['@deepseek-ai/dsh-atomic-write']).toBe('0.3.0-rc.5')
     expect(pkg.peerDependencies['@deepseek-ai/dsh-atomic-write']).toBeUndefined()
   })
 

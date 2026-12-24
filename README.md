@@ -15,7 +15,7 @@
 ```text
 请帮我安装并验证 DSH（DeepSeek Harness）插件 dsh-workbuddy-connect（项目地址：https://github.com/leonty1/workbuddy-connect）：
 先阅读项目 README，确认我实际使用的界面（Web / Desktop / TUI）与 DSH 内核版本，桌面版以 App 内置核心为准，不要用独立 CLI 的版本代替；
-本 fork 面向 DSH 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.3 / 0.2.2-rc.5 / 0.2.3-alpha.2 / 0.3.0-rc.4（插件 0.8.9），默认走 WorkBuddy 网关，无需 CodeBuddy CLI；只有我明确要求 CLI 模式时，才确认 codebuddy 已安装并登录；
+本 fork 面向 DSH 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.3 / 0.2.2-rc.5 / 0.2.3-alpha.2 / 0.3.0-rc.4 / 0.3.0-rc.5（插件 0.8.10），默认走 WorkBuddy 网关，无需 CodeBuddy CLI；只有我明确要求 CLI 模式时，才确认 codebuddy 已安装并登录；
 再按版本对应关系从本仓库或本地源码安装，优先走本机受支持的非插件市场渠道；部分 Desktop 发行版（尤其官方 Electron 版）的 profile 由 App 管理，各发行版规则未必相同，先确认我所用的发行版，再探查其合规的安装方式，但不得绕过其校验；
 任何本地文件或配置改动，先征得我同意并做好备份；
 装完后验证模型选择器里出现 WorkBuddy 分组，并陪我完成一次简短对话；
@@ -26,7 +26,8 @@
 
 | DSH 内核 | 推荐插件版 |
 |---|---|
-| 0.3.0-rc.4 | 0.8.9（本 fork，源码或本地 link 安装；0.8.8 及更早会被判 Problem 并拒绝加载） |
+| 0.3.0-rc.5 | 0.8.10（本 fork，源码或本地 link 安装；0.8.9 及更早会被判 Problem 并拒绝加载） |
+| 0.3.0-rc.4 | 0.8.10（同上；0.8.9 也可） |
 | 0.2.3-alpha.2 | 0.8.8（本 fork；0.8.7 及更早会被判 Problem 并拒绝加载） |
 | 0.2.2-rc.5 | 0.8.8（同上；0.8.7 也可） |
 | 0.2.2-rc.3 | 0.8.8（同上；0.8.6 / 0.8.7 也可） |
@@ -168,7 +169,8 @@ dsh plugin --profile web exec dsh-workbuddy-connect doctor --provider workbuddy-
 
 | DSH 内核 | 推荐插件版 | 注意事项 |
 |---|---|---|
-| `0.3.0-rc.4` | `0.8.9` | 本 fork；桌面版自 2026-12-21 起内置该内核，0.8.8 及更早会被判 Problem 并拒绝加载（所有 WorkBuddy 模型 NO_ADAPTER）。0.8.9 在兼容范围里加入该内核，插件自带的 pi-ai 随内核升到 1.9.0。 |
+| `0.3.0-rc.5` | `0.8.10` | 本 fork；桌面版自 2026-12-23 起自动更新到该内核，0.8.9 及更早会被判 Problem 并拒绝加载（所有 WorkBuddy 模型 NO_ADAPTER）。rc.5 与 rc.4 同线，内核自带的 cordis / schemastery / pi-ai 与 rc.4 相同，因此只扩兼容范围，依赖无变化。 |
+| `0.3.0-rc.4` | `0.8.10` | 桌面版自 2026-12-21 起内置该内核，0.8.8 及更早会被判 Problem 并拒绝加载（所有 WorkBuddy 模型 NO_ADAPTER）。0.8.9 起在兼容范围里加入该内核，插件自带的 pi-ai 随内核升到 1.9.0；0.8.9 也可用于该内核。 |
 | `0.2.3-alpha.2` | `0.8.8` | 桌面版自 2026-11-23 起内置该内核。0.8.8 起按 0.2.3 的改名让图片预算同时提供 `maxImageBytes` 与 `requestImageBudgetCount`（旧内核读的 `requestImageMaxBytes` 仍然保留），因此同一份清单也能跑在 0.2.1–0.2.2 的内核上。**这条线请停在 0.8.8**：0.8.9 的兼容范围虽也列出该内核，但它自带 pi-ai 1.9.0，与该内核构建所用的 1.3.0 不同代，跨世代组合未实测。 |
 | `0.2.2-rc.5` | `0.8.8` | 同上；0.8.7 也支持该内核。 |
 | `0.2.2-rc.3` | `0.8.8` | 同上；0.8.6 / 0.8.7 也支持该内核。 |
@@ -185,6 +187,7 @@ dsh plugin --profile web exec dsh-workbuddy-connect doctor --provider workbuddy-
 
 历次更新（0.7.x 及更早的完整记录见上游 [releases](https://github.com/corrinehu/dsh-workbuddy-connect/releases)）：
 
+- **0.8.10**（本 fork）：兼容 DSH 0.3.0-rc.5（桌面版自 2026-12-23 起自动更新到该内核）：六个 DSH 服务 peer 追加 `0.3.0-rc.5`（仍无 caret），本地构建与测试依赖同步到 rc.5。rc.5 仍属 0.3.0 内核线，App 内置的 cordis `4.2.1`、schemastery `3.20.1`、pi-ai `1.9.0` 与 rc.4 完全一致，因此无需改动任何依赖或插件代码。0.8.9 在 rc.5 上会被 App 的兼容校验判为 Problem 并拒绝加载（宿主半边不注册，心跳缺失，所有 WorkBuddy 模型 NO_ADAPTER）；已用 rc.5 App 自带的 `evaluatePluginCompatibility` 实测：0.8.10 满足 rc.5 与 rc.4，对 `0.3.0-rc.6`、`0.3.0` 正式版等未验证内核仍拒绝，无需豁免。验证：本地 typecheck / 863 项测试 / 构建全绿，兼容判定用 rc.5 App 自带求值器实测；在本机 Desktop（0.3.0-rc.5）重启后加载，心跳文件确认 `pluginVersion: "0.8.10"`、`hostBundle: "running"`。
 - **0.8.9**（本 fork）：兼容 DSH 0.3.0-rc.4（桌面版自 2026-12-21 起内置该内核）：六个 DSH 服务 peer 显式加入 `0.3.0-rc.4`（仍无 caret），本地构建与测试依赖同步到 rc.4，cordis 对齐 App 内置的 `4.2.1`（含 include / loader `1.2.1`）、schemastery 对齐 `~3.20.1`。0.8.8 在 rc.4 上会被 App 的兼容校验判为 Problem 并拒绝加载；已用 rc.4 App 自带的 `evaluatePluginCompatibility` 实测：0.8.9 满足 rc.4，对 `0.3.0-rc.5`、`0.3.0` 正式版等未验证内核仍拒绝，无需豁免。插件自带的 `@earendil-works/pi-ai` 随内核从 1.3.0 升到 **1.9.0**（rc.4 的 `dsh-llm-pi-ai` 依赖 `^1.9.0`），仍是精确钉版的普通依赖，profile 级 overrides 覆盖不了它；**0.2.x 内核线请留在 0.8.8**，那些内核按 pi-ai 1.3.0 构建，与 0.8.9 自带的 1.9.0 不同代且未实测。`dsh-client-ui-settings-plugins` 在 0.3.0 线未发 npm，类型依赖仍用 `0.2.2-rc.5`。测试侧跟上两处宿主改动：0.3.0 把 `dsh-client-ui-slots` 的根入口换成宿主侧空 `apply`（`SlotCore` 只在浏览器 `/client` 包里），槽注册测试改从该包自带的 `src/` 导入真实注册表；`SnapshotStore` 新增 `update` / `set`、`ModelDirectoryState` 新增必填 `pending`，四个 composer 测试各自的目录替身收敛到 `tests/helpers/directory-store.ts`，不再靠类型断言绕过宿主契约。#92 的跨实例回归改为按 pi-ai 清单读取依赖（1.9.0 的依赖集与 1.3.0 不同，硬编码列表会直接报缺包）。验证：本地 typecheck / 863 项测试 / 构建全绿，兼容判定用 App 自带求值器实测；桌面版实机对话验收尚未进行。
 - **0.8.8**（本 fork）：兼容 DSH 0.2.3-alpha.2（桌面版自 2026-11-23 起内置该内核）：六个 DSH 服务 peer 显式加入 `0.2.3-alpha.2`（仍无 caret），本地构建与测试依赖同步到 alpha.2；0.8.7 及更早会被 App 的兼容校验判为 Problem 并拒绝加载（NO_ADAPTER）。该内核把 `ResolvedPiAiProviderProfile.requestImageMaxBytes` 改名为 `maxImageBytes`，并新增必填的 `requestImageBudgetCount`（按固定份数切分 `maxRequestImageBytes`）——插件补齐这两个字段，同时保留旧名，旧内核仍按原值读取，图片行为不变。测试侧另将 cordis 对齐到 App 实际内置的 `4.2.0-alpha.1`（含 include / loader `1.2.0-alpha.1`）：0.2.3 的 `LlmRuntime` 已是 Typert 远程服务，跨实例反射会让集成测试启动失败。`dsh-client-ui-settings-plugins` 在 alpha.2 未发 npm，类型依赖仍用 rc.5。已按 App 内置的 `evaluatePluginCompatibility` 语义核对：0.8.8 满足 alpha.2，仍拒绝 alpha.3、0.2.3 正式版等未验证内核。
 - **0.8.7**（本 fork）：兼容 DSH 0.2.2-rc.5（桌面版自 2026-11-18 起内置该内核）：六个 DSH 服务 peer 显式加入 `0.2.2-rc.5`（仍无 caret），本地构建与测试依赖同步到 rc.5。0.8.6 在 rc.5 上会被 App 的兼容校验判为 Problem 并拒绝加载（所有 WorkBuddy 模型 NO_ADAPTER）；已按 rc.5 App 内置的 `evaluatePluginCompatibility` 语义核对：0.8.6 不满足 rc.5，0.8.7 满足，且仍拒绝未验证的其他内核。rc.5 的兼容校验逻辑与 rc.3 相同，插件代码无变化。
@@ -210,7 +213,7 @@ dsh plugin --profile web exec dsh-workbuddy-connect doctor --provider workbuddy-
 
 固定版本安装示例：上游 npm 版 `dsh plugin --profile web add dsh-workbuddy-connect@0.7.9`；本 fork 用 `dsh plugin --profile web add /path/to/workbuddy-connect`（本地源码）或 `dsh plugin --profile web add github:leonty1/workbuddy-connect`。
 
-**pi-ai 版本按内核线区分，不能混**：0.3.0-rc.4 内核线（插件 0.8.9）自带 `@earendil-works/pi-ai` 1.9.0；0.2.1-rc.1 / rc.2 内核线（分别对应插件 0.7.7 / 0.7.8–0.7.9）已升级到 `@earendil-works/pi-ai` 1.3.0（由插件自带），profile 级历史遗留的 `overrides: {'@earendil-works/pi-ai': '0.87.1'}` **必须移除**，否则插件会因加载到旧一代 pi-ai 而启动失败；0.2.0-rc.2 内核线（插件 0.7.6）仍要求 `^0.87.1`，在这条线上**不要**把 profile 级的 pi-ai 升到 1.x，第三方插件管理器的「可更新」提示不校验 peer 约束、不能照做（[#86](https://github.com/corrinehu/dsh-workbuddy-connect/issues/86)）。
+**pi-ai 版本按内核线区分，不能混**：0.3.0 内核线（插件 0.8.9 起）自带 `@earendil-works/pi-ai` 1.9.0；0.2.1-rc.1 / rc.2 内核线（分别对应插件 0.7.7 / 0.7.8–0.7.9）已升级到 `@earendil-works/pi-ai` 1.3.0（由插件自带），profile 级历史遗留的 `overrides: {'@earendil-works/pi-ai': '0.87.1'}` **必须移除**，否则插件会因加载到旧一代 pi-ai 而启动失败；0.2.0-rc.2 内核线（插件 0.7.6）仍要求 `^0.87.1`，在这条线上**不要**把 profile 级的 pi-ai 升到 1.x，第三方插件管理器的「可更新」提示不校验 peer 约束、不能照做（[#86](https://github.com/corrinehu/dsh-workbuddy-connect/issues/86)）。
 
 ## 免责声明
 

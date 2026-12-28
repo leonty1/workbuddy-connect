@@ -1,6 +1,6 @@
 /**
  * Confirm the pi-ai copy this plugin actually loaded is the generation the DSH
- * host was built against — 1.9.0 for the 0.3.0 core line, which is the copy
+ * host was built against — 1.11.0 for the 0.4.0 core line, which is the copy
  * the Desktop app bundles.
  *
  * #92's failure mode: a pnpm profile with `nodeLinker: hoisted` and
@@ -25,7 +25,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 /** The pi-ai generation this plugin is built and tested against. */
-export const REQUIRED_PI_AI_VERSION = '1.9.0'
+export const REQUIRED_PI_AI_VERSION = '1.11.0'
 
 /**
  * Read the version of the pi-ai copy Node resolves for *this* module.

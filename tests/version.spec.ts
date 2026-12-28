@@ -86,6 +86,10 @@ describe('peer manifest pins the verified DSH cores', () => {
    * a mismatched copy on every start. 0.3.0-rc.5 is an in-place update on the
    * same core line — its bundled cordis / schemastery / pi-ai are unchanged
    * from rc.4 — so it joins the same list without re-pinning any dependency.
+   * 0.4.0-rc.1 is a new core line the Desktop app auto-updated to on
+   * 2026-12-27: cordis moves to 4.3.0 (include / loader 1.3.0), schemastery
+   * to 3.21.0 and pi-ai to 1.11.0, so the pinned pi-ai dependency follows
+   * that line too.
    * Bundles the official atomic-write helper. Local checks do not replace
    * Desktop acceptance testing.
    *
@@ -114,7 +118,7 @@ describe('peer manifest pins the verified DSH cores', () => {
     ) as { peerDependencies: Record<string, string> }
     for (const name of DSH_SERVICE_PEERS) {
       expect(pkg.peerDependencies[name], `${name} missing from peerDependencies`)
-        .toBe('0.2.1-rc.2 || 0.2.1-rc.3 || 0.2.2-rc.2 || 0.2.2-rc.3 || 0.2.2-rc.5 || 0.2.3-alpha.2 || 0.3.0-rc.4 || 0.3.0-rc.5')
+        .toBe('0.2.1-rc.2 || 0.2.1-rc.3 || 0.2.2-rc.2 || 0.2.2-rc.3 || 0.2.2-rc.5 || 0.2.3-alpha.2 || 0.3.0-rc.4 || 0.3.0-rc.5 || 0.4.0-rc.1')
     }
   })
 
@@ -124,7 +128,7 @@ describe('peer manifest pins the verified DSH cores', () => {
     const pkg = JSON.parse(
       readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
     ) as { peerDependencies: Record<string, string>, devDependencies: Record<string, string> }
-    expect(pkg.devDependencies['@deepseek-ai/dsh-atomic-write']).toBe('0.3.0-rc.5')
+    expect(pkg.devDependencies['@deepseek-ai/dsh-atomic-write']).toBe('0.4.0-rc.1')
     expect(pkg.peerDependencies['@deepseek-ai/dsh-atomic-write']).toBeUndefined()
   })
 
@@ -142,13 +146,13 @@ describe('peer manifest pins the verified DSH cores', () => {
     // pi-ai at the profile root wins bare-specifier resolution and the plugin
     // loads the wrong generation. A regular dependency installs beside the
     // plugin and resolves first, whatever the profile root holds.
-    expect(pkg.dependencies?.['@earendil-works/pi-ai']).toBe('1.9.0')
+    expect(pkg.dependencies?.['@earendil-works/pi-ai']).toBe('1.11.0')
     expect(
       pkg.peerDependencies['@earendil-works/pi-ai'],
       'pi-ai must not also be a peer: a peer declaration is what allowed the hoisted copy to win',
     ).toBeUndefined()
     // The dev entry keeps local builds and tests on the same generation, and
     // stays exact so no caret can widen the supported set by itself.
-    expect(pkg.devDependencies['@earendil-works/pi-ai']).toBe('1.9.0')
+    expect(pkg.devDependencies['@earendil-works/pi-ai']).toBe('1.11.0')
   })
 })

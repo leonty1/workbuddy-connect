@@ -89,7 +89,9 @@ describe('peer manifest pins the verified DSH cores', () => {
    * 0.4.0-rc.1 is a new core line the Desktop app auto-updated to on
    * 2026-12-27: cordis moves to 4.3.0 (include / loader 1.3.0), schemastery
    * to 3.21.0 and pi-ai to 1.11.0, so the pinned pi-ai dependency follows
-   * that line too.
+   * that line too. 0.4.0-rc.2 is an in-place update on the same core line
+   * (2026-12-29): its bundled cordis, schemastery and pi-ai are unchanged
+   * from rc.1, so it joins the list without re-pinning any dependency.
    * Bundles the official atomic-write helper. Local checks do not replace
    * Desktop acceptance testing.
    *
@@ -118,7 +120,7 @@ describe('peer manifest pins the verified DSH cores', () => {
     ) as { peerDependencies: Record<string, string> }
     for (const name of DSH_SERVICE_PEERS) {
       expect(pkg.peerDependencies[name], `${name} missing from peerDependencies`)
-        .toBe('0.2.1-rc.2 || 0.2.1-rc.3 || 0.2.2-rc.2 || 0.2.2-rc.3 || 0.2.2-rc.5 || 0.2.3-alpha.2 || 0.3.0-rc.4 || 0.3.0-rc.5 || 0.4.0-rc.1')
+        .toBe('0.2.1-rc.2 || 0.2.1-rc.3 || 0.2.2-rc.2 || 0.2.2-rc.3 || 0.2.2-rc.5 || 0.2.3-alpha.2 || 0.3.0-rc.4 || 0.3.0-rc.5 || 0.4.0-rc.1 || 0.4.0-rc.2')
     }
   })
 
@@ -128,7 +130,7 @@ describe('peer manifest pins the verified DSH cores', () => {
     const pkg = JSON.parse(
       readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
     ) as { peerDependencies: Record<string, string>, devDependencies: Record<string, string> }
-    expect(pkg.devDependencies['@deepseek-ai/dsh-atomic-write']).toBe('0.4.0-rc.1')
+    expect(pkg.devDependencies['@deepseek-ai/dsh-atomic-write']).toBe('0.4.0-rc.2')
     expect(pkg.peerDependencies['@deepseek-ai/dsh-atomic-write']).toBeUndefined()
   })
 
